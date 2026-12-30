@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My book library</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=EB+Garamond:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #080808;
+      --card-bg: rgba(18, 12, 14, 0.86);
+      --input-bg: rgba(28, 16, 19, 0.88);
+      --border: #4a2a30;
+      --border-soft: #2f1a1f;
+      --accent: #7a2634;
+      --accent-line: #5b1d27;
+      --text: #efe9e4;
+      --muted: #c9bfb7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: "EB Garamond", Georgia, serif;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+      line-height: 1.45;
+    }
+
+    /* Decorative subtle rose background */
+    .rose-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      opacity: 0.82;
+    }
+
+    .rose-bg svg {
+      position: absolute;
+    }
+
+    .rose-tl { top: -24px; left: -28px; width: 170px; height: 170px; transform: rotate(-12deg); }
+    .rose-mr { top: 26%; right: -30px; width: 185px; height: 260px; }
+    .rose-bl { bottom: -18px; left: -22px; width: 175px; height: 260px; }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 28px 18px 60px;
+    }
+
+    h1 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(2.1rem, 6vw, 2.9rem);
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 0.01em;
+      margin-bottom: 18px;
+      color: #f4eee9;
+    }
+
+    .search-box {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 14px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1.05rem;
+      outline: none;
+      margin-bottom: 16px;
+    }
+
+    .search-box::placeholder {
+      color: #a99b94;
+    }
+
+    .search-box:focus {
+      border-color: var(--accent);
+    }
+
+    /* Collapsible "Add a book" */
+    details.add-panel {
+      margin-bottom: 18px;
+    }
+
+    details.add-panel summary,
+    details.book-options summary {
+      list-style: none;
+      cursor: pointer;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      user-select: none;
+    }
+
+    details.add-panel summary {
+      font-size: 1.35rem;
+      padding: 4px 0;
+    }
+
+    details.add-panel summary::-webkit-details-marker,
+    details.book-options summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .triangle {
+      font-size: 0.85em;
+      transition: transform 0.2s ease;
+      display: inline-block;
+    }
+
+    details[open] > summary .triangle {
+      transform: rotate(90deg);
+    }
+
+    .form-card {
+      margin-top: 12px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    .form-card label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .form-card input,
+    .form-card select {
+      background: #110b0d;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 8px 10px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .form-card input:focus,
+    .form-card select:focus {
+      border-color: var(--accent);
+    }
+
+    .full-width {
+      grid-column: 1 / -1;
+    }
+
+    .form-actions {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      margin-top: 4px;
+    }
+
+    .meta-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .sync-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-small {
+      background: rgba(16, 12, 13, 0.85);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 5px;
+      padding: 5px 10px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .btn-small:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    /* Genre sections */
+    .genre-section {
+      margin-bottom: 34px;
+    }
+
+    .genre-title {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: var(--text);
+      padding-bottom: 6px;
+      border-bottom: 1.5px solid var(--accent-line);
+      margin-bottom: 16px;
+    }
+
+    .book-list {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Book card */
+    .book-card {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (min-width: 640px) {
+      .book-card {
+        grid-template-columns: 145px 1fr;
+        gap: 24px;
+      }
+      .book-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .cover-wrap {
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid #3c262b;
+      background: linear-gradient(160deg, #1b0f13, #0d090a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 8px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+    }
+
+    .cover-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .book-info h3 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: #f5efe9;
+      line-height: 1.2;
+    }
+
+    .book-detail {
+      font-size: 1.08rem;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .book-detail strong {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    /* Collapsible per-book options */
+    details.book-options {
+      margin-top: 10px;
+    }
+
+    details.book-options summary {
+      font-size: 1.02rem;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      background: rgba(16, 11, 12, 0.85);
+      border-radius: 6px;
+      padding: 5px 12px;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    details.book-options summary:hover,
+    details.book-options[open] summary {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .book-actions {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .action-btn {
+      width: 100%;
+      background: rgba(12, 10, 11, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1.02rem;
+      padding: 8px 12px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      text-align: center;
+    }
+
+    .action-btn:hover {
+      background: rgba(58, 22, 30, 0.65);
+      border-color: var(--accent);
+    }
+
+    .action-btn.primary {
+      background: rgba(102, 26, 39, 0.7);
+      border-color: #8b3342;
+    }
+
+    .action-btn.primary:hover {
+      background: rgba(126, 33, 49, 0.85);
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      font-size: 1.15rem;
+      padding: 40px 0;
+    }
+
+    .hidden-input {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- Subtle dark rose SVG background -->
+  <div class="rose-bg" aria-hidden="true">
+    <svg class="rose-tl" viewBox="0 0 120 120">
+      <path d="M55 110 C50 85, 45 70, 52 52" stroke="#28462b" stroke-width="3" fill="none"/>
+      <path d="M50 78 C32 72, 24 62, 20 50 C34 52, 44 60, 50 78Z" fill="#233d26"/>
+      <circle cx="58" cy="44" r="28" fill="#590d19"/>
+      <path d="M58 20 C76 20, 82 40, 68 56 C52 70, 32 58, 36 40 C39 27, 48 20, 58 20Z" fill="#7d1524"/>
+      <path d="M56 30 C66 28, 71 39, 64 47 C56 55, 44 48, 47 38 C49 32, 52 30, 56 30Z" fill="#9c1c2e"/>
+      <path d="M57 38 C61 38, 62 43, 58 45 C54 47, 51 43, 54 39" stroke="#450811" stroke-width="1.5" fill="none"/>
+    </svg>
+
+    <svg class="rose-mr" viewBox="0 0 140 220">
+      <path d="M72 72 C74 120, 82 165, 92 215" stroke="#2c4f2f" stroke-width="2.5" fill="none"/>
+      <path d="M76 130 C95 124, 110 112, 120 96 C100 100, 88 110, 76 130Z" fill="#233e26"/>
+      <path d="M78 158 C56 154, 42 142, 34 128 C52 132, 66 142, 78 158Z" fill="#264329"/>
+      <circle cx="70" cy="54" r="32" fill="#4f0b15"/>
+      <path d="M70 26 C92 26, 98 50, 82 68 C62 84, 40 70, 44 48 C47 34, 58 26, 70 26Z" fill="#781322"/>
+      <path d="M68 38 C80 36, 86 48, 78 58 C68 68, 54 60, 58 48 C60 40, 64 38, 68 38Z" fill="#961a2c"/>
+      <path d="M69 47 C74 47, 76 53, 70 56 C66 58, 62 53, 66 49" stroke="#3f060f" stroke-width="1.6" fill="none"/>
+    </svg>
+
+    <svg class="rose-bl" viewBox="0 0 140 220">
+      <path d="M60 215 C58 175, 48 135, 34 96" stroke="#2b4c2e" stroke-width="2.5" fill="none"/>
+      <path d="M48 155 C72 152, 86 140, 96 126 C78 128, 62 138, 48 155Z" fill="#223b25"/>
+      <circle cx="38" cy="74" r="30" fill="#4a0a14"/>
+      <path d="M38 48 C58 48, 64 70, 48 86 C30 100, 10 88, 14 68 C17 55, 27 48, 38 48Z" fill="#701120"/>
+      <path d="M36 58 C46 56, 52 68, 44 76 C36 84, 24 78, 28 67" fill="#8f1829"/>
+    </svg>
+  </div>
+
+  <div class="container">
+    <h1>My book library</h1>
+
+    <input
+      type="search"
+      id="searchInput"
+      class="search-box"
+      placeholder="Search by book or series name"
+      aria-label="Search by book or series name"
+    />
+
+    <details class="add-panel" id="addPanel">
+      <summary><span class="triangle">▶</span> <span id="formHeading">Add a book</span></summary>
+      <form id="bookForm" class="form-card">
+        <input type="hidden" id="editId" />
+        <label>Title *
+          <input type="text" id="title" required placeholder="e.g. Butcher & Blackbird" />
+        </label>
+        <label>Author *
+          <input type="text" id="author" required placeholder="e.g. Brynne Weaver" />
+        </label>
+        <label>Series name
+          <input type="text" id="series" placeholder="e.g. The Ruinous Love Trilogy" />
+        </label>
+        <label>Book #
+          <input type="text" id="bookNumber" placeholder="e.g. 1" />
+        </label>
+        <label>Genre *
+          <input type="text" id="genre" required placeholder="e.g. Romance" value="Romance" />
+        </label>
+        <label>Format
+          <select id="format">
+            <option value="Paper">Paper</option>
+            <option value="Audio">Audio</option>
+            <option value="Paper and audio">Paper and audio</option>
+          </select>
+        </label>
+        <label class="full-width">Cover image URL (optional)
+          <input type="url" id="coverUrl" placeholder="Paste an image URL or use 'Change cover' in Options" />
+        </label>
+        <div class="form-actions">
+          <button type="button" class="action-btn" id="cancelEditBtn" style="width:auto; display:none;">Cancel</button>
+          <button type="submit" class="action-btn primary" id="saveBtn" style="width:auto; padding:8px 20px;">Save book</button>
+        </div>
+      </form>
+    </details>
+
+    <div class="meta-bar">
+      <span id="bookCount">0 books</span>
+      <div class="sync-actions">
+        <button type="button" class="btn-small" id="exportJsonBtn" title="Save a backup file to move between PC and phone">Export backup</button>
+        <button type="button" class="btn-small" id="importJsonBtn" title="Load a backup file from your PC or phone">Import backup</button>
+      </div>
+    </div>
+
+    <div id="libraryContainer"></div>
+  </div>
+
+  <!-- Hidden inputs for file uploads -->
+  <input type="file" id="coverFileInput" class="hidden-input" accept="image/*" />
+  <input type="file" id="importFileInput" class="hidden-input" accept=".json,application/json" />
+
+  <script>
+    const STORAGE_KEY = 'dark_rose_book_library_v1';
+
+    const DEFAULT_BOOKS = [
+      {
+        id: 'sample-1',
+        title: 'Butcher & Blackbird',
+        series: 'The Ruinous Love Trilogy',
+        bookNumber: '1',
+        author: 'Brynne Weaver',
+        genre: 'Romance',
+        format: 'Paper and audio',
+        cover: ''
+      }
+    ];
+
+    let books = loadBooks();
+    let activeCoverBookId = null;
+
+    const libraryContainer = document.getElementById('libraryContainer');
+    const searchInput = document.getElementById('searchInput');
+    const bookCountEl = document.getElementById('bookCount');
+    const addPanel = document.getElementById('addPanel');
+    const form = document.getElementById('bookForm');
+    const formHeading = document.getElementById('formHeading');
+    const cancelEditBtn = document.getElementById('cancelEditBtn');
+    const coverFileInput = document.getElementById('coverFileInput');
+    const importFileInput = document.getElementById('importFileInput');
+
+    function loadBooks() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return DEFAULT_BOOKS;
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : DEFAULT_BOOKS;
+      } catch {
+        return DEFAULT_BOOKS;
+      }
+    }
+
+    function saveBooks() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    function render() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = books.filter(b => {
+        if (!q) return true;
+        return (
+          (b.title || '').toLowerCase().includes(q) ||
+          (b.series || '').toLowerCase().includes(q) ||
+          (b.author || '').toLowerCase().includes(q) ||
+          (b.genre || '').toLowerCase().includes(q)
+        );
+      });
+
+      bookCountEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'book' : 'books'}`;
+
+      if (filtered.length === 0) {
+        libraryContainer.innerHTML = `<div class="empty-state">No books found. Try adding one above.</div>`;
+        return;
+      }
+
+      const groups = {};
+      for (const book of filtered) {
+        const g = (book.genre || 'Uncategorized').trim();
+        if (!groups[g]) groups[g] = [];
+        groups[g].push(book);
+      }
+
+      libraryContainer.innerHTML = Object.keys(groups)
+        .sort((a, b) => a.localeCompare(b))
+        .map(genre => `
+          <section class="genre-section">
+            <h2 class="genre-title">${escapeHtml(genre)}</h2>
+            <div class="book-list">
+              ${groups[genre].map(renderBookCard).join('')}
+            </div>
+          </section>
+        `)
+        .join('');
+    }
+
+    function renderBookCard(b) {
+      const coverHtml = b.cover
+        ? `<img src="${escapeHtml(b.cover)}" alt="Cover of ${escapeHtml(b.title)}" />`
+        : `<span>${escapeHtml(b.title)}</span>`;
+
+      const googleQuery = encodeURIComponent(`${b.title} ${b.author} book cover`);
+      const googleUrl = `https://www.google.com/search?tbm=isch&q=${googleQuery}`;
+
+      return `
+        <article class="book-card">
+          <div class="cover-wrap">${coverHtml}</div>
+          <div class="book-info">
+            <h3>${escapeHtml(b.title)}</h3>
+            ${b.series ? `<div class="book-detail">Series: <strong>${escapeHtml(b.series)}</strong></div>` : ''}
+            ${b.bookNumber ? `<div class="book-detail">Book: <strong>${escapeHtml(b.bookNumber)}</strong></div>` : ''}
+            <div class="book-detail">Author: <strong>${escapeHtml(b.author)}</strong></div>
+            <div class="book-detail">Genre: <strong>${escapeHtml(b.genre || 'Uncategorized')}</strong></div>
+            <div class="book-detail">Format: <strong>${escapeHtml(b.format)}</strong></div>
+
+            <details class="book-options">
+              <summary><span class="triangle">▶</span> Options</summary>
+              <div class="book-actions">
+                <button type="button" class="action-btn" onclick="editBook('${b.id}')">Edit</button>
+                <button type="button" class="action-btn" onclick="removeBook('${b.id}')">Remove</button>
+                <a class="action-btn" href="${googleUrl}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Find cover on Google</a>
+                <button type="button" class="action-btn" onclick="changeCover('${b.id}')">Add / change cover</button>
+              </div>
+            </details>
+          </div>
+        </article>
+      `;
+    }
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const editId = document.getElementById('editId').value;
+      const existing = books.find(b => b.id === editId);
+
+      const entry = {
+        id: editId || Date.now().toString(),
+        title: document.getElementById('title').value.trim(),
+        author: document.getElementById('author').value.trim(),
+        series: document.getElementById('series').value.trim(),
+        bookNumber: document.getElementById('bookNumber').value.trim(),
+        genre: document.getElementById('genre').value.trim() || 'Uncategorized',
+        format: document.getElementById('format').value,
+        cover: document.getElementById('coverUrl').value.trim() || (existing ? existing.cover : '')
+      };
+
+      if (editId) {
+        books = books.map(b => (b.id === editId ? entry : b));
+      } else {
+        books.unshift(entry);
+      }
+
+      saveBooks();
+      resetForm();
+      render();
+    });
+
+    function resetForm() {
+      form.reset();
+      document.getElementById('editId').value = '';
+      document.getElementById('genre').value = 'Romance';
+      formHeading.textContent = 'Add a book';
+      cancelEditBtn.style.display = 'none';
+      addPanel.open = false;
+    }
+
+    cancelEditBtn.addEventListener('click', resetForm);
+
+    window.editBook = function (id) {
+      const b = books.find(item => item.id === id);
+      if (!b) return;
+      document.getElementById('editId').value = b.id;
+      document.getElementById('title').value = b.title || '';
+      document.getElementById('author').value = b.author || '';
+      document.getElementById('series').value = b.series || '';
+      document.getElementById('bookNumber').value = b.bookNumber || '';
+      document.getElementById('genre').value = b.genre || '';
+      document.getElementById('format').value = b.format || 'Paper';
+      document.getElementById('coverUrl').value = (b.cover && b.cover.startsWith('http')) ? b.cover : '';
+      formHeading.textContent = 'Edit book';
+      cancelEditBtn.style.display = 'inline-block';
+      addPanel.open = true;
+      addPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    window.removeBook = function (id) {
+      if (!confirm('Remove this book from your library?')) return;
+      books = books.filter(b => b.id !== id);
+      saveBooks();
+      render();
+    };
+
+    window.changeCover = function (id) {
+      activeCoverBookId = id;
+      coverFileInput.value = '';
+      coverFileInput.click();
+    };
+
+    coverFileInput.addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file || !activeCoverBookId) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        books = books.map(b =>
+          b.id === activeCoverBookId ? { ...b, cover: ev.target.result } : b
+        );
+        saveBooks();
+        render();
+        activeCoverBookId = null;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    searchInput.addEventListener('input', render);
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(books, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'my_book_library_backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('importJsonBtn').addEventListener('click', () => {
+      importFileInput.value = '';
+      importFileInput.click();
+    });
+
+    importFileInput.addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const imported = JSON.parse(ev.target.result);
+          if (Array.isArray(imported)) {
+            books = imported;
+            saveBooks();
+            render();
+            alert('Library backup imported!');
+          } else {
+            alert('That file does not look like a valid book library backup.');
+          }
+        } catch {
+          alert('Could not read that backup file.');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    render();
+  </script>
+</body>
+</html>
